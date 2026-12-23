@@ -8,8 +8,6 @@ import {
   Truck,
   ShieldCheck,
   RotateCcw,
-  Plus,
-  Minus,
   ArrowLeft,
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
@@ -56,13 +54,15 @@ function ProductDetails() {
     fetchProduct();
   }, [id]);
 
+  console.log(product);
+
   // Add to Cart
   const handleAddToCart = async () => {
     if (!user) {
       navigate("/login");
       return;
     }
-    dispatch(addToCart(product));    
+    dispatch(addToCart(product));
   };
 
   // Loading
@@ -154,11 +154,10 @@ function ProductDetails() {
                   <button
                     key={index}
                     onClick={() => setSelectedImage(image)}
-                    className={`w-20 h-20 shrink-0 rounded-xl border-2 overflow-hidden ${
-                      selectedImage === image
-                        ? "border-blue-600"
-                        : "border-gray-200"
-                    }`}
+                    className={`w-20 h-20 shrink-0 rounded-xl border-2 overflow-hidden ${selectedImage === image
+                      ? "border-blue-600"
+                      : "border-gray-200"
+                      }`}
                   >
                     <img
                       src={image}
@@ -248,12 +247,15 @@ function ProductDetails() {
             <div className="flex gap-4 mt-8">
               <button
                 onClick={handleAddToCart}
-                className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white py-4 rounded-xl font-semibold hover:bg-blue-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+                disabled={product.stock <= 0}
+                className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white  py-4 px-6 rounded-xl font-semibold text-base shadow-md shadow-blue-600/20 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30
+                active:scale-[0.97] active:bg-green-500 focus:outline-none focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 ease-in-out
+                disabled:bg-gray-400 disabled:shadow-none disabled:cursor-not-allowed disabled:active:scale-100 "
               >
                 <ShoppingCart size={20} />
                 Add to Cart
               </button>
-
+          
               <button
                 onClick={() => setWishlist(!wishlist)}
                 className="border border-gray-300 p-4 rounded-xl hover:bg-gray-100 transition"
@@ -264,13 +266,6 @@ function ProductDetails() {
                 />
               </button>
             </div>
-
-            {/* Feedback */}
-            {message && (
-              <p className="mt-4 text-sm font-medium text-blue-600">
-                {message}
-              </p>
-            )}
 
             {/* Benefits */}
             <div className="border-t mt-8 pt-6 space-y-5">

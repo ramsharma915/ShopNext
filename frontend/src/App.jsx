@@ -42,7 +42,7 @@ function App() {
                 <Route path="/returns" element={<Return />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/my-orders" element={<MyOrders />} />
-                <Route path="/product/:id" element={<ProductDetails />} />
+                <Route path="/products/:id" element={<ProductDetails />} />
             </Routes>
             <Footer />
         </BrowserRouter>

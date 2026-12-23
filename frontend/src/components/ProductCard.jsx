@@ -46,7 +46,7 @@ function ProductCard({ product }) {
             {/* Product Image */}
             <div className="relative h-56 overflow-hidden bg-gray-100">
 
-                <Link to={`/product/${product._id}`}>
+                <Link to={`/products/${product._id}`}>
                     <img
                         src={product.image}
                         alt={product.name}
