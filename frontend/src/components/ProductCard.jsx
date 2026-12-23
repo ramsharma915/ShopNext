@@ -79,7 +79,7 @@ function ProductCard({ product }) {
             </div>
 
             {/* Product Details */}
-            <Link to={`/product/${product._id}`}>
+            <Link to={`/products/${product._id}`}>
                 <div className="p-4">
 
                     <p className="mb-1 text-xs font-medium uppercase tracking-wider text-gray-500">

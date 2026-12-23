@@ -18,6 +18,7 @@ import Shipping from './pages/Shipping';
 import Return from './pages/Return';
 import Profile from './pages/Profile';
 import MyOrders from './pages/MyOrder';
+import ProductDetails from './pages/ProductDetail';
 function App() {
     const dispatch = useDispatch();
     useEffect(()=>{
@@ -41,8 +42,8 @@ function App() {
                 <Route path="/returns" element={<Return />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/my-orders" element={<MyOrders />} />
+                <Route path="/product/:id" element={<ProductDetails />} />
             </Routes>
-
             <Footer />
         </BrowserRouter>
     );

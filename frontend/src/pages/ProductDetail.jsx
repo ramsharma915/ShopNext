@@ -1,5 +1,6 @@
 import { useEffect, useState, useContext } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { addToCart } from "../redux/CartSlice";
 import {
   ShoppingCart,
   Heart,
@@ -12,24 +13,24 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
+import { useDispatch } from "react-redux";
 
 function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
+  const dispatch = useDispatch();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState("");
   const [wishlist, setWishlist] = useState(false);
-  const [message, setMessage] = useState("");
 
   // Fetch Product Details
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const response = await fetch(`/api/product/${id}`);
+        const response = await fetch(`/api/products/${id}`);
 
         if (!response.ok) {
           throw new Error("Product not found");
@@ -61,32 +62,7 @@ function ProductDetails() {
       navigate("/login");
       return;
     }
-
-    try {
-      const response = await fetch("/api/cart/add", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          productId: product._id,
-          quantity,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to add product");
-      }
-
-      setMessage("Product added to cart successfully!");
-
-      setTimeout(() => setMessage(""), 2500);
-    } catch (error) {
-      setMessage(error.message);
-    }
+    dispatch(addToCart(product));    
   };
 
   // Loading
@@ -268,46 +244,10 @@ function ProductDetails() {
               )}
             </div>
 
-            {/* Quantity */}
-            <div className="mt-7">
-              <h3 className="font-semibold text-gray-800 mb-3">
-                Quantity
-              </h3>
-
-              <div className="flex items-center border border-gray-300 rounded-lg w-fit">
-                <button
-                  onClick={() =>
-                    setQuantity((prev) => Math.max(1, prev - 1))
-                  }
-                  disabled={quantity <= 1}
-                  className="p-3 hover:bg-gray-100 disabled:opacity-40"
-                >
-                  <Minus size={18} />
-                </button>
-
-                <span className="px-5 font-semibold">
-                  {quantity}
-                </span>
-
-                <button
-                  onClick={() =>
-                    setQuantity((prev) =>
-                      Math.min(product.stock, prev + 1)
-                    )
-                  }
-                  disabled={quantity >= product.stock}
-                  className="p-3 hover:bg-gray-100 disabled:opacity-40"
-                >
-                  <Plus size={18} />
-                </button>
-              </div>
-            </div>
-
             {/* Add to Cart */}
             <div className="flex gap-4 mt-8">
               <button
                 onClick={handleAddToCart}
-                disabled={product.stock <= 0}
                 className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white py-4 rounded-xl font-semibold hover:bg-blue-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
               >
                 <ShoppingCart size={20} />
