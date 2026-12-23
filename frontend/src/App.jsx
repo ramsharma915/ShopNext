@@ -16,6 +16,7 @@ import Contact  from './pages/Contact';
 import  Faq from './pages/Faq';
 import Shipping from './pages/Shipping';
 import Return from './pages/Return';
+import Profile from './pages/Profile';
 function App() {
     const dispatch = useDispatch();
     useEffect(()=>{
@@ -37,6 +38,7 @@ function App() {
                 <Route path="/faq" element={<Faq />} />
                 <Route path="/shipping" element={<Shipping />} />
                 <Route path="/returns" element={<Return />} />
+                <Route path="/profile" element={<Profile />} />
             </Routes>
 
             <Footer />
