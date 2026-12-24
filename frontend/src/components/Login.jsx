@@ -42,7 +42,6 @@ function Login() {
             );
 
             const data = await res.json();
-
             if (!res.ok) {
                 toast.error(data.message || "Login failed!");
                 return;

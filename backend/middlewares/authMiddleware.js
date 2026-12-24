@@ -2,6 +2,7 @@ const User = require("../models/User");
 const { tokenVerify } = require("../service/auth");
 
 const protect = async (req, res, next) => {
+    console.log(req.headers.authorization)
 let token;
 if (
     req.headers.authorization &&

@@ -19,6 +19,7 @@ import Return from './pages/Return';
 import Profile from './pages/Profile';
 import MyOrders from './pages/MyOrder';
 import ProductDetails from './pages/ProductDetail';
+import Checkout from './pages/CheckOut';
 function App() {
     const dispatch = useDispatch();
     useEffect(()=>{
@@ -43,6 +44,8 @@ function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/my-orders" element={<MyOrders />} />
                 <Route path="/products/:id" element={<ProductDetails />} />
+                <Route path="/checkout" element={<Checkout />} />
+
             </Routes>
             <Footer />
         </BrowserRouter>
