@@ -11,37 +11,41 @@ function MyOrders() {
     const [expandedOrder, setExpandedOrder] = useState(null);
 
     useEffect(() => {
-        const fetchOrders = async () => {
-            try {
-                const response = await fetch("/api/order/my-orders", {
-                    method: "GET",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
-                });
+    const fetchOrders = async () => {
+        try {
+            setLoading(true);
 
-                if (!response.ok) {
-                    throw new Error("Failed to fetch orders");
+            const token = localStorage.getItem("token");
+
+            const response = await fetch("/api/orders/myorder", {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
                 }
+            });
 
-                const data = await response.json();
-                setOrders(data);
-
-            } catch (error) {
-                console.error("Orders Error:", error);
-            } finally {
-                setLoading(false);
+            if (!response.ok) {
+                throw new Error("Failed to fetch orders");
             }
-        };
 
-        if (user) {
-            fetchOrders();
-        } else {
+            const data = await response.json();
+            setOrders(data);
+
+        } catch (error) {
+            console.error("Orders Error:", error);
+        } finally {
             setLoading(false);
         }
+    };
 
-    }, [user]);
+    if (user) {
+        fetchOrders();
+    } else {
+        setLoading(false);
+    }
+
+}, [user]);
 
     const getStatusStyle = (status) => {
         switch (status) {

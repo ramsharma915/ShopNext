@@ -4,7 +4,6 @@ const sendEmail = require("../utils/sendEmail")
 const createorder = async (req, res) => {
     try {
         const { totalAmounts, items, address, paymentId } = req.body;
-        console.log(req.body);
         if (!items || items.length == 0 || !totalAmounts || !address || !paymentId  ) {
             return res.status(400).json({ message: "invalid order data." });
         } else {
