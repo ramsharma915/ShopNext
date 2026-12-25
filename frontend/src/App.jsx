@@ -20,6 +20,9 @@ import Profile from './pages/Profile';
 import MyOrders from './pages/MyOrder';
 import ProductDetails from './pages/ProductDetail';
 import Checkout from './pages/CheckOut';
+import AdminDashboard from './admin/AdminDashboard';
+import AdminRoute from './routes/AdminRoute';
+import UserRoute from './routes/UserRoute';
 function App() {
     const dispatch = useDispatch();
     useEffect(()=>{
@@ -30,22 +33,22 @@ function App() {
             <Navbar />
 
             <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/verify-otp" element={<VerifyOtp />} />
-                <Route path="/shop" element={<Products />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/faq" element={<Faq />} />
-                <Route path="/shipping" element={<Shipping />} />
-                <Route path="/returns" element={<Return />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/my-orders" element={<MyOrders />} />
-                <Route path="/products/:id" element={<ProductDetails />} />
-                <Route path="/checkout" element={<Checkout />} />
-
+                <Route path="/" element={<UserRoute><Home /></UserRoute>} />
+                <Route path="/login" element={<UserRoute><Login /></UserRoute>} />
+                <Route path="/register" element={<UserRoute><Register /></UserRoute>} />
+                <Route path="/verify-otp" element={<UserRoute><VerifyOtp /></UserRoute>} />
+                <Route path="/shop" element={<UserRoute><Products /></UserRoute>} />
+                <Route path="/cart" element={<UserRoute><Cart /></UserRoute>} />
+                <Route path="/about" element={<UserRoute><About /></UserRoute>} />
+                <Route path="/contact" element={<UserRoute><Contact /></UserRoute>} />
+                <Route path="/faq" element={<UserRoute><Faq /></UserRoute>} />
+                <Route path="/shipping" element={<UserRoute><Shipping /></UserRoute>} />
+                <Route path="/returns" element={<UserRoute><Return /></UserRoute>} />
+                <Route path="/profile" element={<UserRoute><Profile /></UserRoute>} />
+                <Route path="/my-orders" element={<UserRoute><MyOrders /></UserRoute>} />
+                <Route path="/products/:id" element={<UserRoute><ProductDetails /></UserRoute>} />
+                <Route path="/checkout" element={<UserRoute><Checkout /></UserRoute>} />
+                <Route path="/admin/dashboard" element={<AdminRoute>< AdminDashboard/></AdminRoute>} />
             </Routes>
             <Footer />
         </BrowserRouter>
