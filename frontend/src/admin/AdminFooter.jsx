@@ -1,5 +1,5 @@
-import { Store, Github, ShieldCheck } from "lucide-react";
-
+import { Store, ShieldCheck } from "lucide-react";
+import { FaGithub } from "react-icons/fa";
 function AdminFooter() {
     return (
         <footer className="bg-slate-950 border-t border-slate-800 text-gray-400 mt-auto">

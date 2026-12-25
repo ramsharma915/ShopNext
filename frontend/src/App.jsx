@@ -55,31 +55,31 @@ function AppContent() {
                 {/* Customer Routes */}
                 <Route path="/" element={<UserRoute><Home /></UserRoute>} />
 
-                <Route path="/login" element={<UserRoute><Login /></UserRoute>} />
+                <Route path="/login" element={<Login />} />
 
-                <Route path="/register" element={<UserRoute><Register /></UserRoute>} />
+                <Route path="/register" element={<Register />} />
 
-                <Route path="/verify-otp" element={<UserRoute><VerifyOtp /></UserRoute>} />
+                <Route path="/verify-otp" element={<VerifyOtp />} />
 
                 <Route path="/shop" element={<UserRoute><Products /></UserRoute>} />
 
                 <Route path="/cart" element={<UserRoute><Cart /></UserRoute>} />
 
-                <Route path="/about" element={<UserRoute><About /></UserRoute>} />
+                <Route path="/about" element={<About />} />
 
                 <Route path="/contact" element={<UserRoute><Contact /></UserRoute>} />
 
-                <Route path="/faq" element={<UserRoute><Faq /></UserRoute>} />
+                <Route path="/faq" element={<Faq />} />
 
-                <Route path="/shipping" element={<UserRoute><Shipping /></UserRoute>} />
+                <Route path="/shipping" element={<Shipping />} />
 
-                <Route path="/returns" element={<UserRoute><Return /></UserRoute>} />
+                <Route path="/returns" element={<Return />} />
 
                 <Route path="/profile" element={<UserRoute><Profile /></UserRoute>} />
 
                 <Route path="/my-orders" element={<UserRoute><MyOrders /></UserRoute>} />
 
-                <Route path="/products/:id" element={<UserRoute><ProductDetails /></UserRoute>} />
+                <Route path="/products/:id" element={<ProductDetails />} />
 
                 <Route path="/checkout" element={<UserRoute><Checkout /></UserRoute>} />
 

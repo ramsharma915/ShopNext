@@ -21,7 +21,7 @@ function AdminNavbar() {
     const [profileOpen, setProfileOpen] = useState(false);
 
     const navigate = useNavigate();
-    const { user, setUser } = useContext(AuthContext);
+    const { user ,logout} = useContext(AuthContext);
 
     const navLinks = [
         {
@@ -52,9 +52,8 @@ function AdminNavbar() {
     ];
 
     const handleLogout = () => {
-        localStorage.removeItem("userInfo");
-        setUser(null);
-        navigate("/login");
+        logout();
+        navigate("/", { replace: true });
     };
 
     const linkClass = ({ isActive }) =>
