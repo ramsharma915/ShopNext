@@ -1,7 +1,8 @@
 {
   "dependencies": {
     "concurrently": "^10.0.7",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-toastify": "^11.2.0"
   },
   "name": "shopnext-ecom-web",
   "version": "1.0.0",

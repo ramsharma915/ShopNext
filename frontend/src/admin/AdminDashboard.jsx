@@ -19,24 +19,86 @@ import {
 
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
 function AdminDashboard() {
 
     const navigate = useNavigate();
-    const {products} = useSelector((state)=>state.product);
-    console.log(products.length());
+    const { products } = useSelector((state) => state.product);
+    console.log(products.length);
     const [orders, setOrders] = useState([]);
     const [users, setUsers] = useState([]);
-
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
+    const [error, setError] = useState(" ");
     const token = JSON.parse(
         localStorage.getItem("userInfo") || "null"
     )?.token;
 
+    const fetchOrder = async (e) => {
 
-   
+        try {
+            setLoading(true);
 
+            const res = await fetch(
+                "/api/orders",
+                {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await res.json();
+            if (!res.ok) {
+                toast.error(data.message || "Failed Ordered data!");
+                return;
+            }
+            setOrders(data);
+
+        } catch (error) {
+            setError(error);
+        } finally {
+            setLoading(false);
+        }
+    };
+    console.log(error);
+    const fetchUser = async (e) => {
+
+        try {
+            setLoading(true);
+
+            const res = await fetch(
+                "/api/auth/user",
+                {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await res.json();
+            if (!res.ok) {
+                toast.error(data.message || "Failed User data!");
+                return;
+            }
+            setUsers(data);
+
+        } catch (error) {
+            console.error("User data error:", error);
+            toast.error("Something went wrong.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchOrder();
+        fetchUser();
+
+    }, [])
 
     // DASHBOARD CALCULATIONS
 
@@ -194,16 +256,6 @@ function AdminDashboard() {
                     </div>
 
                 </div>
-
-
-                {/* ERROR MESSAGE */}
-
-                {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-600 p-4 rounded-xl mb-6">
-                        {error}
-                    </div>
-                )}
-
 
                 {/* STATISTICS CARDS */}
 
