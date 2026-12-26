@@ -32,7 +32,7 @@ import { fetchProducts } from './redux/ProductSlice';
 import "./app.css";
 import AdminFooter from './admin/AdminFooter';
 import AdminOrders from './admin/AdminOrders';
-
+import AdminUpdateStatus from './admin/AdminOrderStatusUpdate'
 
 function AppContent() {
 
@@ -107,6 +107,14 @@ function AppContent() {
                     element={
                         <AdminRoute>
                             <AdminOrders />
+                        </AdminRoute>
+                    }
+                />
+                <Route
+                    path="/admin/orders/:id/status"
+                    element={
+                        <AdminRoute>
+                            <AdminUpdateStatus />
                         </AdminRoute>
                     }
                 />
