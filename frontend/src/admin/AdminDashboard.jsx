@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-    LayoutDashboard,
     Package,
     ShoppingCart,
     Users,
@@ -8,19 +7,24 @@ import {
     Clock,
     CheckCircle,
     Truck,
-    AlertTriangle,
     Plus,
     ArrowUpRight,
     RefreshCw,
-    Eye
+    TrendingUp,
+    Boxes,
+    UserRound,
+    ClipboardList,
+    Sparkles
 } from "lucide-react";
+
 import { useNavigate } from "react-router-dom";
-
+import { useSelector } from "react-redux";
 function AdminDashboard() {
-    const navigate = useNavigate();
 
+    const navigate = useNavigate();
+    const {products} = useSelector((state)=>state.product);
+    console.log(products.length());
     const [orders, setOrders] = useState([]);
-    const [products, setProducts] = useState([]);
     const [users, setUsers] = useState([]);
 
     const [loading, setLoading] = useState(true);
@@ -30,51 +34,19 @@ function AdminDashboard() {
         localStorage.getItem("userInfo") || "null"
     )?.token;
 
-    // Fetch Dashboard Data
-    const fetchDashboardData = async () => {
-        try {
-            setLoading(true);
-            setError("");
 
-            const headers = {
-                Authorization: `Bearer ${token}`
-            };
+   
 
-            const [orderRes, productRes, userRes] = await Promise.all([
-                fetch("/api/orders/all", { headers }),
-                fetch("/api/products", { headers }),
-                fetch("/api/auth/users", { headers })
-            ]);
 
-            if (!orderRes.ok || !productRes.ok || !userRes.ok) {
-                throw new Error("Failed to fetch dashboard data.");
-            }
+    // DASHBOARD CALCULATIONS
 
-            const [orderData, productData, userData] = await Promise.all([
-                orderRes.json(),
-                productRes.json(),
-                userRes.json()
-            ]);
-
-            setOrders(orderData.orders || orderData);
-            setProducts(productData.products || productData);
-            setUsers(userData.users || userData);
-
-        } catch (error) {
-            setError(error.message);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchDashboardData();
-    }, []);
-
-    // Dashboard Calculations
     const totalRevenue = orders
         .filter(order => order.status === "delivered")
-        .reduce((total, order) => total + Number(order.totalAmounts || 0), 0);
+        .reduce(
+            (total, order) =>
+                total + Number(order.totalAmounts || 0),
+            0
+        );
 
     const pendingOrders = orders.filter(
         order => order.status === "pending"
@@ -88,101 +60,143 @@ function AdminDashboard() {
         order => order.status === "delivered"
     ).length;
 
-    const lowStockProducts = products.filter(
-        product => Number(product.stock) <= 5
-    );
+    const cancelledOrders = orders.filter(
+        order => order.status === "cancelled"
+    ).length;
+
+
+    // STATISTICS
 
     const stats = [
         {
             title: "Total Revenue",
             value: `₹${totalRevenue.toLocaleString("en-IN")}`,
+            description: "Revenue from delivered orders",
             icon: IndianRupee,
-            color: "bg-green-100 text-green-600",
-            description: "From delivered orders"
+            color: "bg-emerald-500",
+            light: "bg-emerald-50 text-emerald-600"
         },
         {
             title: "Total Orders",
             value: orders.length,
+            description: "All customer orders",
             icon: ShoppingCart,
-            color: "bg-blue-100 text-blue-600",
-            description: "All customer orders"
+            color: "bg-blue-500",
+            light: "bg-blue-50 text-blue-600"
         },
         {
             title: "Total Products",
             value: products.length,
+            description: "Products in your store",
             icon: Package,
-            color: "bg-purple-100 text-purple-600",
-            description: "Available products"
+            color: "bg-violet-500",
+            light: "bg-violet-50 text-violet-600"
         },
         {
             title: "Total Customers",
             value: users.length,
+            description: "Registered customers",
             icon: Users,
-            color: "bg-orange-100 text-orange-600",
-            description: "Registered customers"
+            color: "bg-orange-500",
+            light: "bg-orange-50 text-orange-600"
         }
     ];
 
-    const getStatusStyle = (status) => {
-        switch (status) {
-            case "pending":
-                return "bg-yellow-100 text-yellow-700";
-            case "shipped":
-                return "bg-blue-100 text-blue-700";
-            case "delivered":
-                return "bg-green-100 text-green-700";
-            case "cancelled":
-                return "bg-red-100 text-red-700";
-            default:
-                return "bg-gray-100 text-gray-700";
+
+    // ORDER STATUS
+
+    const orderStatuses = [
+        {
+            title: "Pending Orders",
+            value: pendingOrders,
+            icon: Clock,
+            color: "bg-amber-500",
+            text: "text-amber-600",
+            bg: "bg-amber-50"
+        },
+        {
+            title: "Shipped Orders",
+            value: shippedOrders,
+            icon: Truck,
+            color: "bg-blue-500",
+            text: "text-blue-600",
+            bg: "bg-blue-50"
+        },
+        {
+            title: "Delivered Orders",
+            value: deliveredOrders,
+            icon: CheckCircle,
+            color: "bg-emerald-500",
+            text: "text-emerald-600",
+            bg: "bg-emerald-50"
+        },
+        {
+            title: "Cancelled Orders",
+            value: cancelledOrders,
+            icon: Boxes,
+            color: "bg-red-500",
+            text: "text-red-600",
+            bg: "bg-red-50"
         }
-    };
+    ];
+
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
+            <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 bg-slate-50">
                 <RefreshCw
-                    size={30}
+                    size={35}
                     className="animate-spin text-indigo-600"
                 />
+                <p className="text-gray-500 font-medium">
+                    Loading dashboard...
+                </p>
             </div>
         );
     }
 
+
     return (
-        <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+
+        <div className="min-h-screen bg-slate-50 p-4 md:p-8">
 
             <div className="max-w-7xl mx-auto">
 
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
 
-                    <div>
-                        <div className="flex items-center gap-2 text-indigo-600 mb-2">
-                            <LayoutDashboard size={20} />
-                            <span className="font-semibold text-sm">
-                                ADMIN PANEL
-                            </span>
+                {/* WELCOME SECTION */}
+
+                <div className="relative overflow-hidden bg-gradient-to-r from-slate-950 via-indigo-950 to-indigo-800 rounded-3xl p-7 md:p-10 mb-8 shadow-xl">
+
+                    <div className="absolute -right-10 -top-20 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl"></div>
+
+                    <div className="absolute right-40 bottom-0 w-40 h-40 bg-blue-400/20 rounded-full blur-3xl"></div>
+
+                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+
+                        <div>
+
+                            <div className="inline-flex items-center gap-2 bg-white/10 text-indigo-200 px-4 py-2 rounded-full text-sm mb-5 border border-white/10">
+                                <Sparkles size={16} />
+                                SHOPNEXT ADMIN PANEL
+                            </div>
+
+                            <h1 className="text-3xl md:text-4xl font-bold text-white">
+                                Welcome Back, Admin!
+                            </h1>
+
+                            <p className="text-indigo-200 mt-3 max-w-xl leading-relaxed">
+                                Manage your store, monitor business performance
+                                and keep everything running smoothly.
+                            </p>
+
                         </div>
 
-                        <h1 className="text-3xl font-bold text-gray-900">
-                            Dashboard Overview
-                        </h1>
-
-                        <p className="text-gray-500 mt-2">
-                            Welcome back! Here's what's happening with ShopNext.
-                        </p>
                     </div>
 
-                    <button
-                        onClick={fetchDashboardData}
-                        className="flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition"
-                    >
-                        <RefreshCw size={17} />
-                        Refresh
-                    </button>
-
                 </div>
+
+
+                {/* ERROR MESSAGE */}
 
                 {error && (
                     <div className="bg-red-50 border border-red-200 text-red-600 p-4 rounded-xl mb-6">
@@ -190,309 +204,326 @@ function AdminDashboard() {
                     </div>
                 )}
 
-                {/* Statistics Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+
+                {/* STATISTICS CARDS */}
+
+                <div className="flex items-center justify-between mb-5">
+
+                    <div>
+                        <h2 className="text-xl font-bold text-slate-900">
+                            Business Overview
+                        </h2>
+
+                        <p className="text-sm text-slate-500 mt-1">
+                            Your store performance at a glance
+                        </p>
+                    </div>
+
+                    <TrendingUp className="text-indigo-600" size={24} />
+
+                </div>
+
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-10">
 
                     {stats.map((item, index) => {
+
                         const Icon = item.icon;
 
                         return (
+
                             <div
                                 key={index}
-                                className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition"
+                                className="group bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                             >
-                                <div className="flex justify-between items-start">
 
-                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${item.color}`}>
-                                        <Icon size={24} />
+                                <div className="flex items-center justify-between">
+
+                                    <div className={`w-13 h-13 p-3 rounded-xl ${item.light}`}>
+                                        <Icon size={26} />
                                     </div>
 
                                     <ArrowUpRight
                                         size={20}
-                                        className="text-gray-400"
+                                        className="text-slate-300 group-hover:text-indigo-600 transition"
                                     />
 
                                 </div>
 
-                                <p className="text-gray-500 text-sm mt-5">
+                                <p className="text-sm text-slate-500 mt-6">
                                     {item.title}
                                 </p>
 
-                                <h2 className="text-2xl font-bold text-gray-900 mt-1">
+                                <h2 className="text-2xl font-bold text-slate-900 mt-2">
                                     {item.value}
                                 </h2>
 
-                                <p className="text-xs text-gray-400 mt-2">
+                                <p className="text-xs text-slate-400 mt-2">
                                     {item.description}
                                 </p>
 
                             </div>
+
                         );
+
                     })}
 
                 </div>
 
-                {/* Order Statistics */}
-                <div className="bg-white rounded-2xl border shadow-sm p-6 mb-8">
 
-                    <h2 className="text-xl font-bold text-gray-900 mb-6">
-                        Order Overview
-                    </h2>
+                {/* ORDER STATUS SECTION */}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div className="bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-sm mb-10">
 
-                        <div className="flex items-center gap-4 p-5 bg-yellow-50 rounded-xl">
-                            <div className="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center text-yellow-600">
-                                <Clock size={24} />
-                            </div>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
 
-                            <div>
-                                <p className="text-sm text-gray-500">
-                                    Pending Orders
-                                </p>
-                                <h3 className="text-2xl font-bold">
-                                    {pendingOrders}
-                                </h3>
-                            </div>
-                        </div>
+                        <div>
 
-                        <div className="flex items-center gap-4 p-5 bg-blue-50 rounded-xl">
-                            <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600">
-                                <Truck size={24} />
-                            </div>
+                            <h2 className="text-xl font-bold text-slate-900">
+                                Order Management
+                            </h2>
 
-                            <div>
-                                <p className="text-sm text-gray-500">
-                                    Shipped Orders
-                                </p>
-                                <h3 className="text-2xl font-bold">
-                                    {shippedOrders}
-                                </h3>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-4 p-5 bg-green-50 rounded-xl">
-                            <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center text-green-600">
-                                <CheckCircle size={24} />
-                            </div>
-
-                            <div>
-                                <p className="text-sm text-gray-500">
-                                    Delivered Orders
-                                </p>
-                                <h3 className="text-2xl font-bold">
-                                    {deliveredOrders}
-                                </h3>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                {/* Recent Orders + Low Stock */}
-                <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-
-                    {/* Recent Orders */}
-                    <div className="xl:col-span-2 bg-white rounded-2xl border shadow-sm overflow-hidden">
-
-                        <div className="p-6 flex items-center justify-between border-b">
-
-                            <div>
-                                <h2 className="text-xl font-bold text-gray-900">
-                                    Recent Orders
-                                </h2>
-
-                                <p className="text-sm text-gray-500 mt-1">
-                                    Latest customer purchases
-                                </p>
-                            </div>
-
-                            <button
-                                onClick={() => navigate("/admin/orders")}
-                                className="text-indigo-600 font-semibold text-sm hover:text-indigo-800"
-                            >
-                                View All
-                            </button>
-
-                        </div>
-
-                        {orders.length === 0 ? (
-                            <div className="p-10 text-center text-gray-500">
-                                No orders available.
-                            </div>
-                        ) : (
-
-                            <div className="overflow-x-auto">
-
-                                <table className="w-full text-left">
-
-                                    <thead className="bg-gray-50 text-gray-500 text-sm">
-                                        <tr>
-                                            <th className="p-4">Order ID</th>
-                                            <th className="p-4">Customer</th>
-                                            <th className="p-4">Amount</th>
-                                            <th className="p-4">Status</th>
-                                            <th className="p-4">Action</th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody className="divide-y">
-
-                                        {[...orders].reverse().slice(0, 5).map(order => (
-                                            <tr
-                                                key={order._id}
-                                                className="hover:bg-gray-50"
-                                            >
-
-                                                <td className="p-4 font-medium text-gray-800">
-                                                    #{order._id.slice(-7)}
-                                                </td>
-
-                                                <td className="p-4 text-sm text-gray-600">
-                                                    {order.address?.fullname || order.user?.name || "Customer"}
-                                                </td>
-
-                                                <td className="p-4 font-semibold text-gray-800">
-                                                    ₹{order.totalAmounts}
-                                                </td>
-
-                                                <td className="p-4">
-                                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${getStatusStyle(order.status)}`}>
-                                                        {order.status}
-                                                    </span>
-                                                </td>
-
-                                                <td className="p-4">
-                                                    <button
-                                                        onClick={() => navigate(`/admin/orders/${order._id}`)}
-                                                        className="text-indigo-600 hover:text-indigo-800"
-                                                    >
-                                                        <Eye size={19} />
-                                                    </button>
-                                                </td>
-
-                                            </tr>
-                                        ))}
-
-                                    </tbody>
-
-                                </table>
-
-                            </div>
-                        )}
-
-                    </div>
-
-                    {/* Low Stock Products */}
-                    <div className="bg-white rounded-2xl border shadow-sm overflow-hidden">
-
-                        <div className="p-6 border-b">
-                            <div className="flex items-center gap-2">
-                                <AlertTriangle className="text-orange-500" size={21} />
-
-                                <h2 className="text-lg font-bold text-gray-900">
-                                    Low Stock Alert
-                                </h2>
-                            </div>
-
-                            <p className="text-sm text-gray-500 mt-2">
-                                Products with 5 or fewer units
+                            <p className="text-sm text-slate-500 mt-1">
+                                Track the progress of customer orders
                             </p>
-                        </div>
-
-                        <div className="p-5 space-y-4">
-
-                            {lowStockProducts.length === 0 ? (
-                                <p className="text-center text-gray-500 py-5">
-                                    All products are sufficiently stocked.
-                                </p>
-                            ) : (
-                                lowStockProducts.slice(0, 5).map(product => (
-                                    <div
-                                        key={product._id}
-                                        className="flex items-center justify-between gap-3"
-                                    >
-
-                                        <div className="min-w-0">
-                                            <p className="font-semibold text-gray-800 text-sm truncate">
-                                                {product.name}
-                                            </p>
-
-                                            <p className="text-xs text-gray-500 mt-1">
-                                                Stock remaining
-                                            </p>
-                                        </div>
-
-                                        <span className="shrink-0 bg-red-50 text-red-600 px-3 py-1 rounded-full text-sm font-bold">
-                                            {product.stock}
-                                        </span>
-
-                                    </div>
-                                ))
-                            )}
-
-                            <button
-                                onClick={() => navigate("/admin/inventory")}
-                                className="w-full flex items-center justify-center gap-2 bg-gray-50 hover:bg-indigo-50 text-indigo-600 font-semibold py-3 rounded-xl transition mt-3"
-                            >
-                                Manage Inventory
-                                <ArrowUpRight size={17} />
-                            </button>
 
                         </div>
-
-                    </div>
-
-                </div>
-
-                {/* Quick Actions */}
-                <div className="mt-8 bg-white rounded-2xl border shadow-sm p-6">
-
-                    <h2 className="text-xl font-bold text-gray-900 mb-5">
-                        Quick Actions
-                    </h2>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-
-                        <button
-                            onClick={() => navigate("/admin/products/add")}
-                            className="flex items-center justify-center gap-3 p-4 border rounded-xl hover:bg-indigo-50 hover:border-indigo-300 transition"
-                        >
-                            <Plus className="text-indigo-600" size={21} />
-                            <span className="font-semibold text-gray-700">
-                                Add Product
-                            </span>
-                        </button>
 
                         <button
                             onClick={() => navigate("/admin/orders")}
-                            className="flex items-center justify-center gap-3 p-4 border rounded-xl hover:bg-indigo-50 hover:border-indigo-300 transition"
+                            className="flex items-center gap-2 text-indigo-600 font-semibold hover:text-indigo-800 transition"
                         >
-                            <ShoppingCart className="text-indigo-600" size={21} />
-                            <span className="font-semibold text-gray-700">
-                                Manage Orders
-                            </span>
-                        </button>
-
-                        <button
-                            onClick={() => navigate("/admin/users")}
-                            className="flex items-center justify-center gap-3 p-4 border rounded-xl hover:bg-indigo-50 hover:border-indigo-300 transition"
-                        >
-                            <Users className="text-indigo-600" size={21} />
-                            <span className="font-semibold text-gray-700">
-                                View Customers
-                            </span>
+                            Manage Orders
+                            <ArrowUpRight size={18} />
                         </button>
 
                     </div>
 
+
+                    {/* PROGRESS BAR */}
+
+                    <div className="mb-8">
+
+                        <div className="flex justify-between text-sm mb-3">
+
+                            <span className="font-semibold text-slate-700">
+                                Order Completion
+                            </span>
+
+                            <span className="text-slate-500">
+                                {orders.length > 0
+                                    ? Math.round((deliveredOrders / orders.length) * 100)
+                                    : 0
+                                }%
+                            </span>
+
+                        </div>
+
+                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden flex">
+
+                            {orders.length > 0 && (
+                                <>
+                                    <div
+                                        className="bg-emerald-500 h-full"
+                                        style={{
+                                            width: `${(deliveredOrders / orders.length) * 100}%`
+                                        }}
+                                    />
+
+                                    <div
+                                        className="bg-blue-500 h-full"
+                                        style={{
+                                            width: `${(shippedOrders / orders.length) * 100}%`
+                                        }}
+                                    />
+
+                                    <div
+                                        className="bg-amber-400 h-full"
+                                        style={{
+                                            width: `${(pendingOrders / orders.length) * 100}%`
+                                        }}
+                                    />
+
+                                    <div
+                                        className="bg-red-400 h-full"
+                                        style={{
+                                            width: `${(cancelledOrders / orders.length) * 100}%`
+                                        }}
+                                    />
+                                </>
+                            )}
+
+                        </div>
+
+                    </div>
+
+
+                    {/* STATUS CARDS */}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+                        {orderStatuses.map((item, index) => {
+
+                            const Icon = item.icon;
+
+                            return (
+
+                                <div
+                                    key={index}
+                                    className="flex items-center gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-white hover:shadow-md transition"
+                                >
+
+                                    <div className={`p-3 rounded-xl ${item.bg} ${item.text}`}>
+                                        <Icon size={24} />
+                                    </div>
+
+                                    <div>
+
+                                        <p className="text-sm text-slate-500">
+                                            {item.title}
+                                        </p>
+
+                                        <h3 className="text-2xl font-bold text-slate-900 mt-1">
+                                            {item.value}
+                                        </h3>
+
+                                    </div>
+
+                                </div>
+
+                            );
+
+                        })}
+
+                    </div>
+
                 </div>
+
+
+                {/* QUICK ACTIONS */}
+
+                <div>
+
+                    <div className="mb-5">
+
+                        <h2 className="text-xl font-bold text-slate-900">
+                            Quick Actions
+                        </h2>
+
+                        <p className="text-sm text-slate-500 mt-1">
+                            Quickly access your store management tools
+                        </p>
+
+                    </div>
+
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+
+                        {/* ADD PRODUCT */}
+
+                        <button
+                            onClick={() => navigate("/admin/products/add")}
+                            className="group text-left bg-white border border-slate-100 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:border-indigo-200 transition-all"
+                        >
+
+                            <div className="flex items-center justify-between">
+
+                                <div className="bg-indigo-50 text-indigo-600 p-4 rounded-2xl group-hover:bg-indigo-600 group-hover:text-white transition">
+                                    <Plus size={27} />
+                                </div>
+
+                                <ArrowUpRight
+                                    size={21}
+                                    className="text-slate-300 group-hover:text-indigo-600 transition"
+                                />
+
+                            </div>
+
+                            <h3 className="text-lg font-bold text-slate-900 mt-5">
+                                Add New Product
+                            </h3>
+
+                            <p className="text-sm text-slate-500 mt-2">
+                                Add new products to your ShopNext store.
+                            </p>
+
+                        </button>
+
+
+                        {/* MANAGE ORDERS */}
+
+                        <button
+                            onClick={() => navigate("/admin/orders")}
+                            className="group text-left bg-white border border-slate-100 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all"
+                        >
+
+                            <div className="flex items-center justify-between">
+
+                                <div className="bg-blue-50 text-blue-600 p-4 rounded-2xl group-hover:bg-blue-600 group-hover:text-white transition">
+                                    <ClipboardList size={27} />
+                                </div>
+
+                                <ArrowUpRight
+                                    size={21}
+                                    className="text-slate-300 group-hover:text-blue-600 transition"
+                                />
+
+                            </div>
+
+                            <h3 className="text-lg font-bold text-slate-900 mt-5">
+                                Manage Orders
+                            </h3>
+
+                            <p className="text-sm text-slate-500 mt-2">
+                                View customer orders and update their status.
+                            </p>
+
+                        </button>
+
+
+                        {/* CUSTOMERS */}
+
+                        <button
+                            onClick={() => navigate("/admin/users")}
+                            className="group text-left bg-white border border-slate-100 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:border-orange-200 transition-all"
+                        >
+
+                            <div className="flex items-center justify-between">
+
+                                <div className="bg-orange-50 text-orange-600 p-4 rounded-2xl group-hover:bg-orange-500 group-hover:text-white transition">
+                                    <UserRound size={27} />
+                                </div>
+
+                                <ArrowUpRight
+                                    size={21}
+                                    className="text-slate-300 group-hover:text-orange-600 transition"
+                                />
+
+                            </div>
+
+                            <h3 className="text-lg font-bold text-slate-900 mt-5">
+                                Manage Customers
+                            </h3>
+
+                            <p className="text-sm text-slate-500 mt-2">
+                                View and manage your registered customers.
+                            </p>
+
+                        </button>
+
+
+                    </div>
+
+                </div>
+
 
             </div>
 
         </div>
+
     );
+
 }
 
 export default AdminDashboard;
