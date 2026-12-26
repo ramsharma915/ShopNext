@@ -23,7 +23,7 @@ import ProductDetails from './pages/ProductDetail';
 import Checkout from './pages/CheckOut';
 
 import AdminDashboard from './admin/AdminDashboard';
-
+import AdminProducts from './admin/AdminProducts'
 import AdminRoute from './routes/AdminRoute';
 import UserRoute from './routes/UserRoute';
 
@@ -90,6 +90,14 @@ function AppContent() {
                     element={
                         <AdminRoute>
                             <AdminDashboard />
+                        </AdminRoute>
+                    }
+                />
+                <Route
+                    path="/admin/products"
+                    element={
+                        <AdminRoute>
+                            <AdminProducts />
                         </AdminRoute>
                     }
                 />

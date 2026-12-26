@@ -24,7 +24,6 @@ function AdminDashboard() {
 
     const navigate = useNavigate();
     const { products } = useSelector((state) => state.product);
-    console.log(products.length);
     const [orders, setOrders] = useState([]);
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
