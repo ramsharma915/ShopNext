@@ -33,6 +33,7 @@ import "./app.css";
 import AdminFooter from './admin/AdminFooter';
 import AdminOrders from './admin/AdminOrders';
 import AdminUpdateStatus from './admin/AdminOrderStatusUpdate'
+import PublicRoute from './routes/PublicRoute';
 
 function AppContent() {
 
@@ -53,76 +54,39 @@ function AppContent() {
 
             <Routes>
 
-                {/* Customer Routes */}
-                <Route path="/" element={<UserRoute><Home /></UserRoute>} />
-
+                {/* Public Routes */}
+                <Route element={<PublicRoute/>}>
+                <Route path="/" element={<Home />} />
+                <Route path="/shop" element={<Products />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/faq" element={<Faq />} />
+                <Route path="/shipping" element={<Shipping />} />
+                <Route path="/returns" element={<Return />} />
+                <Route path="/products/:id" element={<ProductDetails />} />
+                </Route>
+                
+                {/* Authentication */}
                 <Route path="/login" element={<Login />} />
-
                 <Route path="/register" element={<Register />} />
-
                 <Route path="/verify-otp" element={<VerifyOtp />} />
 
-                <Route path="/shop" element={<UserRoute><Products /></UserRoute>} />
-
+                {/* User Routes */}
                 <Route path="/cart" element={<UserRoute><Cart /></UserRoute>} />
-
-                <Route path="/about" element={<About />} />
-
                 <Route path="/contact" element={<UserRoute><Contact /></UserRoute>} />
-
-                <Route path="/faq" element={<Faq />} />
-
-                <Route path="/shipping" element={<Shipping />} />
-
-                <Route path="/returns" element={<Return />} />
-
                 <Route path="/profile" element={<UserRoute><Profile /></UserRoute>} />
-
                 <Route path="/my-orders" element={<UserRoute><MyOrders /></UserRoute>} />
-
-                <Route path="/products/:id" element={<ProductDetails />} />
-
                 <Route path="/checkout" element={<UserRoute><Checkout /></UserRoute>} />
 
-
                 {/* Admin Routes */}
-                <Route
-                    path="/admin/dashboard"
-                    element={
-                        <AdminRoute>
-                            <AdminDashboard />
-                        </AdminRoute>
-                    }
-                />
-                <Route
-                    path="/admin/products"
-                    element={
-                        <AdminRoute>
-                            <AdminProducts />
-                        </AdminRoute>
-                    }
-                />
-                <Route
-                    path="/admin/orders"
-                    element={
-                        <AdminRoute>
-                            <AdminOrders />
-                        </AdminRoute>
-                    }
-                />
-                <Route
-                    path="/admin/orders/:id/status"
-                    element={
-                        <AdminRoute>
-                            <AdminUpdateStatus />
-                        </AdminRoute>
-                    }
-                />
+                <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+                <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
+                <Route path="/admin/orders" element={<AdminRoute><AdminOrders /></AdminRoute>} />
+                <Route path="/admin/orders/:id/status" element={<AdminRoute><AdminUpdateStatus /></AdminRoute>} />
 
             </Routes>
 
             {/* Customer Footer Only */}
-             {isAdminRoute ? <AdminFooter /> : <Footer />}
+            {isAdminRoute ? <AdminFooter /> : <Footer />}
         </>
     );
 }
