@@ -30,11 +30,20 @@ const createorder = async (req, res) => {
 
 const getorder = async (req, res) => {
     try {
-        res.status(200).json(await Order.find({}).populate("userId", "id name"));
+        const orders = await Order.find({})
+            .populate("user", "name email")
+            .populate("items.productId", "name price");
+
+        res.status(200).json(orders);
+
     } catch (error) {
-        res.status(500).json({ message: "server error!" });
+        console.error("GET ALL ORDERS ERROR:", error);
+
+        res.status(500).json({
+            message: error.message
+        });
     }
-}
+};
 
 const getOrderById = async (req, res) => {
     try {

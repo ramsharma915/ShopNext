@@ -31,6 +31,7 @@ import { fetchProducts } from './redux/ProductSlice';
 
 import "./app.css";
 import AdminFooter from './admin/AdminFooter';
+import AdminOrders from './admin/AdminOrders';
 
 
 function AppContent() {
@@ -98,6 +99,14 @@ function AppContent() {
                     element={
                         <AdminRoute>
                             <AdminProducts />
+                        </AdminRoute>
+                    }
+                />
+                <Route
+                    path="/admin/orders"
+                    element={
+                        <AdminRoute>
+                            <AdminOrders />
                         </AdminRoute>
                     }
                 />
