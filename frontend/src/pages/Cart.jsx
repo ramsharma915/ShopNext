@@ -146,7 +146,7 @@ function Cart() {
                 <div className="w-full sm:w-36 h-40 sm:h-36 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
 
                   <img
-                    src={item.image}
+                    src={item.imagesUrl}
                     alt={item.name}
                     className="w-full h-full object-contain mix-blend-multiply p-3"
                   />

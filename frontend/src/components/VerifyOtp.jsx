@@ -31,7 +31,7 @@ function Otp() {
 
             // OTP verification API will be connected here.
             const res = await fetch(
-                "http://localhost:2000/api/auth/verify-otp",
+                "/api/auth/verify-otp",
                 {
                     method: "POST",
                     headers: {

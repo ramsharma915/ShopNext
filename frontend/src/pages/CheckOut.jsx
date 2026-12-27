@@ -311,7 +311,7 @@ function Checkout() {
                   >
 
                     <img
-                      src={item.image || item.images?.[0]}
+                      src={item.imagesUrl}
                       alt={item.name}
                       className="w-16 h-16 rounded-xl object-cover bg-gray-100"
                     />
