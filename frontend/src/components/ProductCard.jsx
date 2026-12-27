@@ -9,8 +9,6 @@ function ProductCard({ product }) {
     const dispatch = useDispatch();
     const userInfo = JSON.parse(localStorage.getItem("userInfo"));
     const isLoginUser = Boolean(userInfo);
-    // Wishlist State
-    const [wishlist, setWishlist] = useState([]);
 
     // Get Cart Items
     const { cartItems } = useSelector((state) => state.cart);
@@ -19,15 +17,6 @@ function ProductCard({ product }) {
     const isAdded = isLoginUser&&cartItems.some(
         (item) => item._id === product._id
     );
-
-    // Wishlist Toggle
-    const toggleWishlist = (id) => {
-        setWishlist((prev) =>
-            prev.includes(id)
-                ? prev.filter((item) => item !== id)
-                : [...prev, id]
-        );
-    };
     
     const navigate = useNavigate()
 
@@ -61,21 +50,6 @@ function ProductCard({ product }) {
                     </span>
                 )}
 
-                {/* Wishlist Button */}
-                <button
-                    onClick={() => toggleWishlist(product._id)}
-                    className="absolute right-3 top-3 rounded-full bg-white p-2 shadow-md transition hover:scale-110"
-                >
-                    <Heart
-                        size={20}
-                        className={
-                            wishlist.includes(product._id)
-                                ? "fill-red-500 text-red-500"
-                                : "text-gray-600"
-                        }
-                    />
-                </button>
-
             </div>
 
             {/* Product Details */}
@@ -103,13 +77,7 @@ function ProductCard({ product }) {
                         <span className="text-lg font-bold text-gray-900">
                             ₹{product.price}
                         </span>
-
-                        {product.oldPrice && (
-                            <span className="text-sm text-gray-400 line-through">
-                                ₹{product.oldPrice}
-                            </span>
-                        )}
-
+                        
                     </div>
 
                 </div>
