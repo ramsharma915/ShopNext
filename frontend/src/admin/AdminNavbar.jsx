@@ -44,11 +44,6 @@ function AdminNavbar() {
             path: "/admin/users",
             icon: Users
         },
-        {
-            name: "Categories",
-            path: "/admin/categories",
-            icon: Tags
-        }
     ];
 
     const handleLogout = () => {
