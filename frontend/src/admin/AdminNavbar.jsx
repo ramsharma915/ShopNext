@@ -1,5 +1,5 @@
 
-import { useState, useContext } from "react";
+import { useState, useContext, useRef, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
     LayoutDashboard,
@@ -20,7 +20,7 @@ function AdminNavbar() {
     const [profileOpen, setProfileOpen] = useState(false);
 
     const navigate = useNavigate();
-    const { user ,logout} = useContext(AuthContext);
+    const { user, logout } = useContext(AuthContext);
 
     const navLinks = [
         {
@@ -44,6 +44,34 @@ function AdminNavbar() {
             icon: Users
         },
     ];
+
+    const profileRef = useRef(null);
+
+    useEffect(() => {
+        const closeProfile = (event) => {
+            // Profile dropdown ke bahar click karne par close
+            if (
+                profileRef.current &&
+                !profileRef.current.contains(event.target)
+            ) {
+                setProfileOpen(false);
+            }
+        };
+
+        const closeOnScroll = () => {
+            setProfileOpen(false);
+        };
+
+        document.addEventListener("mousedown", closeProfile);
+        document.addEventListener("touchstart", closeProfile);
+        window.addEventListener("scroll", closeOnScroll, true);
+
+        return () => {
+            document.removeEventListener("mousedown", closeProfile);
+            document.removeEventListener("touchstart", closeProfile);
+            window.removeEventListener("scroll", closeOnScroll, true);
+        };
+    }, []);
 
     const handleLogout = () => {
         logout();
@@ -102,7 +130,7 @@ function AdminNavbar() {
                     </div>
 
                     {/* ADMIN PROFILE */}
-                    <div className="hidden lg:block relative">
+                    <div ref={profileRef} className="hidden lg:block relative">
 
                         <button
                             onClick={() => setProfileOpen(!profileOpen)}
