@@ -6,7 +6,6 @@ import {
     Package,
     ShoppingBag,
     Users,
-    Tags,
     LogOut,
     Store,
     Menu,
