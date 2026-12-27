@@ -27,7 +27,6 @@ function AdminDashboard() {
     const [orders, setOrders] = useState([]);
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(" ");
     const token = JSON.parse(
         localStorage.getItem("userInfo") || "null"
     )?.token;
@@ -56,12 +55,11 @@ function AdminDashboard() {
             setOrders(data);
 
         } catch (error) {
-            setError(error);
+            console.log(error);
         } finally {
             setLoading(false);
         }
     };
-    console.log(error);
     const fetchUser = async (e) => {
 
         try {

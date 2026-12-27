@@ -1,74 +1,77 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
   FaSearch,
 } from "react-icons/fa";
 import ProductCard from "../components/ProductCard";
 
-const productsData = [
-  {
-    _id: "1",
-    name: "Wireless Headphones",
-    category: "Electronics",
-    price: 2499,
-    oldPrice: 3499,
-    rating: 4.5,
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
-  },
-  {
-    _id: "2",
-    name: "Smart Watch",
-    category: "Electronics",
-    price: 3999,
-    oldPrice: 4999,
-    rating: 4.2,
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
-  },
-  {
-    _id: "3",
-    name: "Running Shoes",
-    category: "Fashion",
-    price: 1999,
-    oldPrice: 2999,
-    rating: 4.4,
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
-  },
-  {
-    _id: "4",
-    name: "Classic Backpack",
-    category: "Fashion",
-    price: 1499,
-    oldPrice: 1999,
-    rating: 4.1,
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
-  },
-  {
-    _id: "5",
-    name: "Modern Sunglasses",
-    category: "Accessories",
-    price: 999,
-    oldPrice: 1499,
-    rating: 4.3,
-    image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600",
-  },
-  {
-    _id: "6",
-    name: "Premium Camera",
-    category: "Electronics",
-    price: 25999,
-    oldPrice: 29999,
-    rating: 4.8,
-    image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600",
-  },
-];
+// const productsData = [
+//   {
+//     _id: "1",
+//     name: "Wireless Headphones",
+//     category: "Electronics",
+//     price: 2499,
+//     oldPrice: 3499,
+//     rating: 4.5,
+//     image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+//   },
+//   {
+//     _id: "2",
+//     name: "Smart Watch",
+//     category: "Electronics",
+//     price: 3999,
+//     oldPrice: 4999,
+//     rating: 4.2,
+//     image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
+//   },
+//   {
+//     _id: "3",
+//     name: "Running Shoes",
+//     category: "Fashion",
+//     price: 1999,
+//     oldPrice: 2999,
+//     rating: 4.4,
+//     image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
+//   },
+//   {
+//     _id: "4",
+//     name: "Classic Backpack",
+//     category: "Fashion",
+//     price: 1499,
+//     oldPrice: 1999,
+//     rating: 4.1,
+//     image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
+//   },
+//   {
+//     _id: "5",
+//     name: "Modern Sunglasses",
+//     category: "Accessories",
+//     price: 999,
+//     oldPrice: 1499,
+//     rating: 4.3,
+//     image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600",
+//   },
+//   {
+//     _id: "6",
+//     name: "Premium Camera",
+//     category: "Electronics",
+//     price: 25999,
+//     oldPrice: 29999,
+//     rating: 4.8,
+//     image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600",
+//   },
+// ];
 
 function Products() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("default");
-
+  const [productsData,setProductsData]=useState([]);
+  const {products} = useSelector((state)=>state.product);
+  console.log(productsData);
+  useEffect(()=>{setProductsData(products)},[products])
   // Filter Products
-  let filteredProducts = productsData.filter((product) => {
+  let filteredProducts = productsData?.filter((product) => {
     const matchesSearch = product.name
       .toLowerCase()
       .includes(search.toLowerCase());
