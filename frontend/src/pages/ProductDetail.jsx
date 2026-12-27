@@ -38,11 +38,9 @@ function ProductDetails() {
 
         // Adjust this if your API returns a different response structure.
         const productData = data.product || data;
-
+        console.log(productData);
         setProduct(productData);
-        setSelectedImage(
-          productData.images?.[0] || productData.image
-        );
+        setSelectedImage(productData.imagesUrl);
       } catch (error) {
         console.error(error);
         setProduct(null);
@@ -54,7 +52,6 @@ function ProductDetails() {
     fetchProduct();
   }, [id]);
 
-  console.log(product);
 
   // Add to Cart
   const handleAddToCart = async () => {

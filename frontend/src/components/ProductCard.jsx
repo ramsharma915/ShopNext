@@ -48,7 +48,7 @@ function ProductCard({ product }) {
 
                 <Link to={`/products/${product._id}`}>
                     <img
-                        src={product.image}
+                        src={product.imagesUrl}
                         alt={product.name}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
