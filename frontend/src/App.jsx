@@ -34,6 +34,7 @@ import AdminFooter from './admin/AdminFooter';
 import AdminOrders from './admin/AdminOrders';
 import AdminUpdateStatus from './admin/AdminOrderStatusUpdate'
 import PublicRoute from './routes/PublicRoute';
+import AdminUsers from './admin/AdminUser';
 
 function AppContent() {
 
@@ -82,6 +83,7 @@ function AppContent() {
                 <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
                 <Route path="/admin/orders" element={<AdminRoute><AdminOrders /></AdminRoute>} />
                 <Route path="/admin/orders/:id/status" element={<AdminRoute><AdminUpdateStatus /></AdminRoute>} />
+                <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
 
             </Routes>
 

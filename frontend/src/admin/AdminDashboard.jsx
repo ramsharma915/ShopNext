@@ -474,7 +474,7 @@ function AdminDashboard() {
                         {/* ADD PRODUCT */}
 
                         <button
-                            onClick={() => navigate("/admin/products/add")}
+                            onClick={() => navigate("/admin/products")}
                             className="group text-left bg-white border border-slate-100 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:border-indigo-200 transition-all"
                         >
 
