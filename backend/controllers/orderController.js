@@ -56,17 +56,33 @@ const getOrderById = async (req, res) => {
 const updateOrderStatus = async (req, res) => {
     try {
         const { status } = req.body;
+
         const orderStatus = await Order.findById(req.params.id);
-        if (orderStatus) {
-            Order.status = status;
-            await Order.save;
-            res.json({ message: "Order status updated", orderStatus });
-        } else {
-            res.json({ message: "Order not found." });
+
+        if (!orderStatus) {
+            return res.status(404).json({
+                message: "Order not found."
+            });
         }
+
+        orderStatus.status = status;
+
+        await orderStatus.save();
+
+        res.status(200).json({
+            message: "Order status updated successfully!",
+            orderStatus
+        });
+
     } catch (error) {
-        res.status(500).json({ message: "Error updating order status.", error });
+        console.error("UPDATE ORDER STATUS ERROR:", error);
+
+        res.status(500).json({
+            message: "Error updating order status.",
+            error: error.message
+        });
     }
-}
+};
+
 
 module.exports = { getOrderById, getorder, createorder, updateOrderStatus };
