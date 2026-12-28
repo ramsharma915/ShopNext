@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 const dotenv = require("dotenv");
 dotenv.config();
 const app = express();
@@ -27,7 +28,7 @@ app.use("/api/orders",require("./routes/ordersRoutes.js"));
 app.use("/api/analytics",require("./routes/analyticsRoutes.js"));
 
 if (process.env.NODE_ENV === 'production') {
-    app.use(express.static(path.join(__dirname, '../frontend/dist')));
+    app.use(express.static(path.join(__dirname, "../frontend/dist")));
     app.get('*', (req, res) => {
         res.sendFile(
             path.resolve(__dirname, '../frontend/dist/index.html')
