@@ -2,44 +2,55 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 const dotenv = require("dotenv");
+
 dotenv.config();
+
 const app = express();
 const ConnectDB = require("./config/db");
 
+// CORS
+app.use(cors({
+    origin: [
+        "http://localhost:5173",
+        process.env.FRONTEND_URL
+    ].filter(Boolean),
+    credentials: true
+}));
 
-app.use(cors(
-    {
-        origin:["http://localhost:2000","http:127.0.0.1:2000",process.env.FRONTEND_URL],
-        credentials:true
-    }
-));
 ConnectDB();
 
+// Middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/",(req,res)=>{
-    res.send("Shopnest backend is working properly.");
-});
+// API Routes
+app.use("/api/auth", require("./routes/authRoutes.js"));
+app.use("/api/products", require("./routes/productsRoutes.js"));
+app.use("/api/orders", require("./routes/ordersRoutes.js"));
+app.use("/api/analytics", require("./routes/analyticsRoutes.js"));
 
-app.use("/api/auth",require("./routes/authRoutes.js"));
-app.use("/api/products",require("./routes/productsRoutes.js"));
-app.use("/api/orders",require("./routes/ordersRoutes.js"));
-app.use("/api/analytics",require("./routes/analyticsRoutes.js"));
+// Production
+if (process.env.NODE_ENV === "production") {
 
-if (process.env.NODE_ENV === 'production') {
     app.use(express.static(path.join(__dirname, "../frontend/dist")));
-    app.get('*', (req, res) => {
+
+    app.get("/{*splat}", (req, res) => {
         res.sendFile(
-            path.resolve(__dirname, '../frontend/dist/index.html')
+            path.join(__dirname, "../frontend/dist/index.html")
         );
     });
+
 } else {
-    app.get('/', (req, res) => {
-        res.send('ShopNext API is running in Development mode...');
+
+    app.get("/", (req, res) => {
+        res.send("ShopNext API is running in Development mode...");
     });
+
 }
 
+// Server
 const PORT = process.env.PORT || 2000;
-app.listen(PORT,()=>console.log(`server started at port: ${PORT}.`));
 
+app.listen(PORT, () => {
+    console.log(`Server started at port: ${PORT}`);
+});
