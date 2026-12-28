@@ -14,7 +14,6 @@ function Login() {
 
     const { login } = useContext(AuthContext);
 
-    const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -118,23 +117,14 @@ function Login() {
                             <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
 
                             <input
-                                type={showPassword ? "text" : "password"}
+                                type="password"
                                 placeholder="Enter your password"
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 disabled={loading}
-                                className="w-full pl-11 pr-12 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                                className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
                             />
-
-                            <button
-                                type="button"
-                                disabled={loading}
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
-                            >
-                                {showPassword ? <FaEyeSlash /> : <FaEye />}
-                            </button>
                         </div>
                     </div>
 

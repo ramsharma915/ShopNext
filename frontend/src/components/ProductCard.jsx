@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+
 import { Link, useNavigate } from "react-router-dom";
 import { ShoppingCart, Star, Heart, Check } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
