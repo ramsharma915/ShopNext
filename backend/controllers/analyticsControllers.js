@@ -7,13 +7,9 @@ const getAdminStates = async (req, res) => {
         const totalOrders = await order.countDocuments({});
         const totalproducts = await Product.countDocuments({});
         const totalUsers = await user.countDocuments({});
-
-        // Sirf delivered orders find honge
         const deliveredOrders = await order.find({
             status: "delivered"
         });
-
-        // Delivered orders ka revenue calculate hoga
         const totalRevenues = deliveredOrders.reduce(
             (acc, item) => acc + Number(item.totalAmounts || 0),
             0
