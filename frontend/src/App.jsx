@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useEffect } from 'react';
+import { Toaster } from "react-hot-toast";
 
 import Navbar from "./components/Navbar";
 import AdminNavbar from "./admin/AdminNavbar";
@@ -50,6 +51,7 @@ function AppContent() {
 
     return (
         <>
+        <Toaster position="top-right" reverseOrder={false}/>
             {/* Different Navbar */}
             {isAdminRoute ? <AdminNavbar /> : <Navbar />}
 

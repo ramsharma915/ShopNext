@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaShieldAlt, FaArrowLeft } from "react-icons/fa";
-
+import { FaShieldAlt } from "react-icons/fa";
+import toast from "react-hot-toast";
 function Otp() {
     const [otp, setOtp] = useState("");
     const [loading, setLoading] = useState(false);
@@ -19,44 +19,47 @@ function Otp() {
     };
 
     const handleVerify = async (e) => {
-        e.preventDefault();
+    e.preventDefault();
 
-        if (otp.length !== 6) {
-            alert("Please enter a valid 6-digit OTP");
+    if (otp.length !== 6) {
+        toast.error("Please enter a valid 6-digit OTP");
+        return;
+    }
+
+    try {
+        setLoading(true);
+
+        const res = await fetch("/api/auth/verify-otp", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: UserEmail.email,
+                otp: parseInt(otp),
+            })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            toast.error(data.message || "OTP verification failed");
             return;
         }
 
-        try {
-            setLoading(true);
+        toast.success("Email verified successfully!");
 
-            // OTP verification API will be connected here.
-            const res = await fetch(
-                "/api/auth/verify-otp",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        email:UserEmail.email,
-                        otp:parseInt(otp),
-                    })
-                }
-            );
-            const data = await res.json();
-            if (!res.ok) {
-                alert(data.message);
-                return;
-            }
+        setTimeout(() => {
             navigate("/login");
-        } catch (error) {
-            console.error("OTP verification error:", error);
-            navigate("/register");
-        } finally {
-            setLoading(false);
-        }
-    };
+        }, 1500);
 
+    } catch (error) {
+        console.error("OTP verification error:", error);
+        toast.error("Something went wrong. Please try again.");
+    } finally {
+        setLoading(false);
+    }
+};
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-10">
 
