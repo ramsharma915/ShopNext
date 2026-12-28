@@ -1,16 +1,16 @@
+
 import { useEffect, useState } from "react";
 import {
     Package,
     ShoppingCart,
     Users,
     IndianRupee,
-    Clock,
-    CheckCircle,
-    Truck,
-    Plus,
     ArrowUpRight,
     RefreshCw,
     TrendingUp,
+    Clock,
+    CheckCircle,
+    Truck,
     Boxes,
     UserRound,
     ClipboardList,
@@ -20,92 +20,90 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
+
 function AdminDashboard() {
 
     const navigate = useNavigate();
+
     const { products } = useSelector((state) => state.product);
+
+    const [dashboardData, setDashboardData] = useState({
+        totalOrders: 0,
+        totalUsers: 0,
+        totalproducts: 0,
+        totalRevenues: 0
+    });
+
     const [orders, setOrders] = useState([]);
-    const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
+
     const token = JSON.parse(
         localStorage.getItem("userInfo") || "null"
     )?.token;
 
-    const fetchOrder = async (e) => {
+    // FETCH ADMIN STATISTICS
+
+    const fetchAdminStats = async () => {
 
         try {
             setLoading(true);
 
-            const res = await fetch(
-                "/api/orders",
-                {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`
-                    }
+            const res = await fetch("/api/analytics", {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
-            );
+            });
 
             const data = await res.json();
+
             if (!res.ok) {
-                toast.error(data.message || "Failed Ordered data!");
+                toast.error(data.message || data.msg || "Failed to fetch dashboard data!");
                 return;
             }
-            setOrders(data);
+
+            setDashboardData(data);
 
         } catch (error) {
-            console.log(error);
+            console.error("Dashboard error:", error);
+            toast.error("Something went wrong!");
         } finally {
             setLoading(false);
         }
     };
-    const fetchUser = async (e) => {
+
+    // FETCH ORDERS FOR STATUS CARDS
+
+    const fetchOrders = async () => {
 
         try {
-            setLoading(true);
-
-            const res = await fetch(
-                "/api/auth/user",
-                {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`
-                    }
+            const res = await fetch("/api/orders", {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
-            );
+            });
 
             const data = await res.json();
+
             if (!res.ok) {
-                toast.error(data.message || "Failed User data!");
+                toast.error(data.message || "Failed to fetch orders!");
                 return;
             }
-            setUsers(data);
+
+            setOrders(data);
 
         } catch (error) {
-            console.error("User data error:", error);
-            toast.error("Something went wrong.");
-        } finally {
-            setLoading(false);
+            console.error("Orders error:", error);
         }
     };
 
     useEffect(() => {
-        fetchOrder();
-        fetchUser();
+        fetchAdminStats();
+        fetchOrders();
+    }, []);
 
-    }, [])
-
-    // DASHBOARD CALCULATIONS
-
-    const totalRevenue = orders
-        .filter(order => order.status === "delivered")
-        .reduce(
-            (total, order) =>
-                total + Number(order.totalAmounts || 0),
-            0
-        );
+    // ORDER STATUS CALCULATIONS
 
     const pendingOrders = orders.filter(
         order => order.status === "pending"
@@ -123,44 +121,38 @@ function AdminDashboard() {
         order => order.status === "cancelled"
     ).length;
 
-
     // STATISTICS
 
     const stats = [
         {
             title: "Total Revenue",
-            value: `₹${totalRevenue.toLocaleString("en-IN")}`,
+            value: `₹${Number(dashboardData.totalRevenues).toLocaleString("en-IN")}`,
             description: "Revenue from delivered orders",
             icon: IndianRupee,
-            color: "bg-emerald-500",
             light: "bg-emerald-50 text-emerald-600"
         },
         {
             title: "Total Orders",
-            value: orders.length,
+            value: dashboardData.totalOrders,
             description: "All customer orders",
             icon: ShoppingCart,
-            color: "bg-blue-500",
             light: "bg-blue-50 text-blue-600"
         },
         {
             title: "Total Products",
-            value: products.length,
+            value: dashboardData.totalproducts,
             description: "Products in your store",
             icon: Package,
-            color: "bg-violet-500",
             light: "bg-violet-50 text-violet-600"
         },
         {
             title: "Total Customers",
-            value: users.length,
+            value: dashboardData.totalUsers,
             description: "Registered customers",
             icon: Users,
-            color: "bg-orange-500",
             light: "bg-orange-50 text-orange-600"
         }
     ];
-
 
     // ORDER STATUS
 
@@ -169,7 +161,6 @@ function AdminDashboard() {
             title: "Pending Orders",
             value: pendingOrders,
             icon: Clock,
-            color: "bg-amber-500",
             text: "text-amber-600",
             bg: "bg-amber-50"
         },
@@ -177,7 +168,6 @@ function AdminDashboard() {
             title: "Shipped Orders",
             value: shippedOrders,
             icon: Truck,
-            color: "bg-blue-500",
             text: "text-blue-600",
             bg: "bg-blue-50"
         },
@@ -185,7 +175,6 @@ function AdminDashboard() {
             title: "Delivered Orders",
             value: deliveredOrders,
             icon: CheckCircle,
-            color: "bg-emerald-500",
             text: "text-emerald-600",
             bg: "bg-emerald-50"
         },
@@ -193,34 +182,35 @@ function AdminDashboard() {
             title: "Cancelled Orders",
             value: cancelledOrders,
             icon: Boxes,
-            color: "bg-red-500",
             text: "text-red-600",
             bg: "bg-red-50"
         }
     ];
 
+    // LOADING
 
     if (loading) {
         return (
             <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 bg-slate-50">
+
                 <RefreshCw
                     size={35}
                     className="animate-spin text-indigo-600"
                 />
+
                 <p className="text-gray-500 font-medium">
                     Loading dashboard...
                 </p>
+
             </div>
         );
     }
-
 
     return (
 
         <div className="min-h-screen bg-slate-50 p-4 md:p-8">
 
             <div className="max-w-7xl mx-auto">
-
 
                 {/* WELCOME SECTION */}
 
@@ -230,31 +220,27 @@ function AdminDashboard() {
 
                     <div className="absolute right-40 bottom-0 w-40 h-40 bg-blue-400/20 rounded-full blur-3xl"></div>
 
-                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div className="relative z-10">
 
-                        <div>
-
-                            <div className="inline-flex items-center gap-2 bg-white/10 text-indigo-200 px-4 py-2 rounded-full text-sm mb-5 border border-white/10">
-                                <Sparkles size={16} />
-                                SHOPNEXT ADMIN PANEL
-                            </div>
-
-                            <h1 className="text-3xl md:text-4xl font-bold text-white">
-                                Welcome Back, Admin!
-                            </h1>
-
-                            <p className="text-indigo-200 mt-3 max-w-xl leading-relaxed">
-                                Manage your store, monitor business performance
-                                and keep everything running smoothly.
-                            </p>
-
+                        <div className="inline-flex items-center gap-2 bg-white/10 text-indigo-200 px-4 py-2 rounded-full text-sm mb-5 border border-white/10">
+                            <Sparkles size={16} />
+                            SHOPNEXT ADMIN PANEL
                         </div>
+
+                        <h1 className="text-3xl md:text-4xl font-bold text-white">
+                            Welcome Back, Admin!
+                        </h1>
+
+                        <p className="text-indigo-200 mt-3 max-w-xl leading-relaxed">
+                            Manage your store, monitor business performance
+                            and keep everything running smoothly.
+                        </p>
 
                     </div>
 
                 </div>
 
-                {/* STATISTICS CARDS */}
+                {/* STATISTICS */}
 
                 <div className="flex items-center justify-between mb-5">
 
@@ -271,7 +257,6 @@ function AdminDashboard() {
                     <TrendingUp className="text-indigo-600" size={24} />
 
                 </div>
-
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-10">
 
@@ -319,8 +304,7 @@ function AdminDashboard() {
 
                 </div>
 
-
-                {/* ORDER STATUS SECTION */}
+                {/* ORDER MANAGEMENT */}
 
                 <div className="bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-sm mb-10">
 
@@ -348,7 +332,6 @@ function AdminDashboard() {
 
                     </div>
 
-
                     {/* PROGRESS BAR */}
 
                     <div className="mb-8">
@@ -361,7 +344,9 @@ function AdminDashboard() {
 
                             <span className="text-slate-500">
                                 {orders.length > 0
-                                    ? Math.round((deliveredOrders / orders.length) * 100)
+                                    ? Math.round(
+                                        (deliveredOrders / orders.length) * 100
+                                    )
                                     : 0
                                 }%
                             </span>
@@ -406,7 +391,6 @@ function AdminDashboard() {
 
                     </div>
 
-
                     {/* STATUS CARDS */}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -448,7 +432,6 @@ function AdminDashboard() {
 
                 </div>
 
-
                 {/* QUICK ACTIONS */}
 
                 <div>
@@ -465,9 +448,7 @@ function AdminDashboard() {
 
                     </div>
 
-
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-
 
                         {/* ADD PRODUCT */}
 
@@ -479,13 +460,10 @@ function AdminDashboard() {
                             <div className="flex items-center justify-between">
 
                                 <div className="bg-indigo-50 text-indigo-600 p-4 rounded-2xl group-hover:bg-indigo-600 group-hover:text-white transition">
-                                    <Plus size={27} />
+                                    <Package size={27} />
                                 </div>
 
-                                <ArrowUpRight
-                                    size={21}
-                                    className="text-slate-300 group-hover:text-indigo-600 transition"
-                                />
+                                <ArrowUpRight size={21} className="text-slate-300 group-hover:text-indigo-600 transition" />
 
                             </div>
 
@@ -498,7 +476,6 @@ function AdminDashboard() {
                             </p>
 
                         </button>
-
 
                         {/* MANAGE ORDERS */}
 
@@ -513,10 +490,7 @@ function AdminDashboard() {
                                     <ClipboardList size={27} />
                                 </div>
 
-                                <ArrowUpRight
-                                    size={21}
-                                    className="text-slate-300 group-hover:text-blue-600 transition"
-                                />
+                                <ArrowUpRight size={21} className="text-slate-300 group-hover:text-blue-600 transition" />
 
                             </div>
 
@@ -529,7 +503,6 @@ function AdminDashboard() {
                             </p>
 
                         </button>
-
 
                         {/* CUSTOMERS */}
 
@@ -544,10 +517,7 @@ function AdminDashboard() {
                                     <UserRound size={27} />
                                 </div>
 
-                                <ArrowUpRight
-                                    size={21}
-                                    className="text-slate-300 group-hover:text-orange-600 transition"
-                                />
+                                <ArrowUpRight size={21} className="text-slate-300 group-hover:text-orange-600 transition" />
 
                             </div>
 
@@ -561,11 +531,9 @@ function AdminDashboard() {
 
                         </button>
 
-
                     </div>
 
                 </div>
-
 
             </div>
 

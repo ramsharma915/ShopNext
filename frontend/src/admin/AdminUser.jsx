@@ -13,8 +13,6 @@ import {
     Mail,
     UsersRound,
     Filter,
-    ArrowUpRight,
-    UserPlus,
 } from "lucide-react";
 
 const USERS_PER_PAGE = 8;
