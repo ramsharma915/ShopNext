@@ -8,6 +8,8 @@ dotenv.config();
 const app = express();
 const ConnectDB = require("./config/db");
 
+const PORT = process.env.PORT || 2000;
+
 // CORS
 app.use(cors({
     origin: [
@@ -16,8 +18,6 @@ app.use(cors({
     ].filter(Boolean),
     credentials: true
 }));
-
-ConnectDB();
 
 // Middlewares
 app.use(express.json());
@@ -48,9 +48,13 @@ if (process.env.NODE_ENV === "production") {
 
 }
 
-// Server
-const PORT = process.env.PORT || 2000;
-
-app.listen(PORT, () => {
-    console.log(`Server started at port: ${PORT}`);
-});
+ConnectDB()
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`Server started at port: ${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error("Server startup failed:", error);
+        process.exit(1);
+    });
