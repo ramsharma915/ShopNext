@@ -59,7 +59,6 @@ function Login() {
             navigate("/");
 
         } catch (error) {
-            console.error("Login error:", error);
             toast.error("Something went wrong. Please try again.");
 
         } finally {

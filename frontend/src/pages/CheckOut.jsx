@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   ArrowLeft,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 function Checkout() {
   const navigate = useNavigate();
@@ -70,12 +71,11 @@ function Checkout() {
       });
 
       const data = await response.json();
-      console.log(data);
       if (!response.ok) {
         throw new Error(data.message || "Order placement failed");
       }
 
-      alert("Order placed successfully!");
+      toast.success("Order placed successfully!");
 
       navigate("/my-orders");
 

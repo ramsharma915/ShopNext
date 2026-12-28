@@ -4,8 +4,6 @@ import {
   FaUser,
   FaEnvelope,
   FaLock,
-  FaEye,
-  FaEyeSlash,
   FaSpinner,
 } from "react-icons/fa";
 import { toast } from "react-hot-toast";
@@ -77,7 +75,6 @@ function Register() {
       navigate("/verify-otp");
 
     } catch (error) {
-      console.error("Registration error:", error);
       toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);

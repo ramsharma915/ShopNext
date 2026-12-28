@@ -9,7 +9,6 @@ function Otp() {
     const navigate = useNavigate();
     
     const UserEmail = JSON.parse(localStorage.getItem("userSignUp"));
-    console.log(UserEmail.email);
     const handleChange = (e) => {
         const value = e.target.value.replace(/\D/g, "");
 
@@ -54,7 +53,6 @@ function Otp() {
         }, 1500);
 
     } catch (error) {
-        console.error("OTP verification error:", error);
         toast.error("Something went wrong. Please try again.");
     } finally {
         setLoading(false);
