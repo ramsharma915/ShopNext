@@ -63,6 +63,7 @@ const benefits = [
 
 function Home() {
     const { products, loading } = useSelector((state) => state.product);
+    console.log(products);
 
     const featuredProduct = products.slice(0, 4);
 
